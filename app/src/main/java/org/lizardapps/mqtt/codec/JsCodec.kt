@@ -153,7 +153,7 @@ class JsCodec internal constructor(
     private suspend fun ready(): JsRuntime {
         while (true) {
             runtime?.let { return it }
-            val next = withTimeoutOrNull(schemaTimeoutMs) { start() } ?: throw Failed(text(R.string.codec_stopped))
+            val next = withTimeoutOrNull(schemaTimeoutMs) { try { start() } catch (_: RuntimeLost) { start() } } ?: throw Failed(text(R.string.codec_stopped))
             runtime = next
             evaluate(next, script(), schemaTimeoutMs)
             var restored = "setRules"

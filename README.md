@@ -2,7 +2,7 @@
 
 Application to debug MQTT with text, binary, Protobuf and Kaitai Struct payloads. Phone version of [Lizard MQTT](https://github.com/4m1g0/Lizard-MQTT).
 
-![Topics, a decoded message, a chart and the publisher](docs/img/screens.png)
+![Topics, a decoded message, its bytes and a chart](docs/img/screens.png)
 
 ## What it does
 
@@ -15,9 +15,12 @@ Application to debug MQTT with text, binary, Protobuf and Kaitai Struct payloads
 
 English, Spanish and Japanese. Android 10 or later, with an up to date Android System WebView: without it messages arrive but are not decoded.
 
+![Publish and wait for the answer, a decoding rule, the difference with the message before, and the log](docs/img/more.png)
+
 ## Status
 
-Tested on the PC: the real connection and codec with the screens, against a local broker. **Not tried on a phone yet.**
+Tested on a Xiaomi 13T Pro (Android 16) with a broker on a PC: the codec, TLS, WebSocket, the stored passwords and all the screens of the pictures.
+Not tested: client certificates, other phones, and hours of connection on battery.
 
 ## Build
 
@@ -26,7 +29,7 @@ Needs JDK 21, and the Android SDK with `platforms;android-37.2` and `build-tools
 ```sh
 ./gradlew :app:assembleRelease       # signed with the debug key
 ./gradlew :app:testDebugUnitTest     # needs node and mosquitto; it starts its own brokers on 127.0.0.1
-./gradlew :app:connectedDebugAndroidTest   # the codec on a phone
+./gradlew :app:connectedDebugAndroidTest   # on a phone: see demo/README.md
 ```
 
 `app/src/main/assets/codec/codec.js` is built in the desktop repository with `npm run build:mobile`.

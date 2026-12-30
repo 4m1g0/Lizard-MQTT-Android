@@ -5,6 +5,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.lizardapps.mqtt.codec.JsCodec
 import kotlin.random.Random
@@ -42,8 +43,15 @@ class CodecDeviceTest {
     @Test fun anEndlessSchemaIsStoppedAndTheRestGoesOn() = runBlocking {
         load()
         val stuck = decode(byteArrayOf(1), Decoder("kaitai", "h"))
-        assertEquals(context.getString(R.string.codec_too_long), stuck.error)
+        // Whichever comes first on this phone: the watchdog or the limit of memory, which takes the whole sandbox with it.
+        assertTrue(stuck.error, stuck.error in listOf(R.string.codec_too_long, R.string.codec_no_memory).map(context::getString))
         assertEquals("x: 5", decode(byteArrayOf(5, 0), Decoder("kaitai", "k")).summary)
+    }
+
+    @Test fun itOpensAgainRightAfterClosing() = runBlocking {
+        repeat(10) {
+            JsCodec(context).use { again -> assertEquals("41", again.decode("t", "c", "41".toByteArray(), null).summary) }
+        }
     }
 
     @Test fun oneMegabyte() = runBlocking {

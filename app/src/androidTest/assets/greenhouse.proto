@@ -1,0 +1,32 @@
+syntax = "proto3";
+package greenhouse;
+
+// Sent every few seconds by each greenhouse.
+message Status {
+  // Air inside, in °C
+  float temperature = 1;
+  // Relative humidity, in %
+  float humidity = 2;
+  Battery battery = 3;
+  Mode mode = 4;
+  // Frame of the soil probe, see soil.ksy
+  bytes soil = 5;
+}
+message Battery {
+  float volts = 1;
+  uint32 percent = 2;
+  bool charging = 3;
+}
+enum Mode { IDLE = 0; WATERING = 1; VENTILATING = 2; }
+
+message Command {
+  Mode mode = 1;
+  uint32 minutes = 2;
+  // Valve to open, 1 to 8
+  uint32 valve = 3;
+}
+message Answer {
+  bool accepted = 1;
+  Mode mode = 2;
+  uint32 ends_at = 3;
+}
