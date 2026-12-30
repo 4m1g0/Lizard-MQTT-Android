@@ -27,8 +27,8 @@ data class Profile(
     val username: String = "",
     val clean: Boolean = true,
     val keepaliveS: Int = 60,
-    /** False accepts any certificate. */
-    val verifyCertificate: Boolean = true,
+    /** SHA-256 of the certificate that the user accepted for this host and port, although the phone does not know it. Empty: none. */
+    val trusted: String = "",
     /** Contents of the PEM files, or empty: on a phone the original file may disappear. The key is kept like a password, see [Hub.saveProfile]. */
     val caPem: String = "",
     val certPem: String = "",
@@ -40,8 +40,13 @@ data class Profile(
 
 enum class Link { DISCONNECTED, CONNECTING, CONNECTED, RECONNECTING, OFFLINE }
 
-/** [error] stays while reconnecting, so that it can be read. */
-data class Status(val link: Link = Link.DISCONNECTED, val error: String? = null, val refused: List<String> = emptyList())
+/** What a broker presented and the phone does not trust. Times in ms. [changed]: the user trusted another one before. */
+data class ServerCertificate(val fingerprint: String, val subject: String, val issuer: String, val from: Long, val until: Long, val changed: Boolean = false)
+
+/** [error] stays while reconnecting, so that it can be read. [certificate]: the connection waits for the user to accept it, see [Hub.trust]. */
+data class Status(
+    val link: Link = Link.DISCONNECTED, val error: String? = null, val refused: List<String> = emptyList(), val certificate: ServerCertificate? = null,
+)
 
 /** MQTT 5 properties. [correlationData] in lowercase hexadecimal. */
 @Serializable

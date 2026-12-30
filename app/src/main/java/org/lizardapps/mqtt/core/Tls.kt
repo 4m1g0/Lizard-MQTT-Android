@@ -1,21 +1,25 @@
 package org.lizardapps.mqtt.core
 
 import org.lizardapps.mqtt.R
+import java.net.Socket
 import java.security.KeyFactory
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.security.PrivateKey
 import java.security.Provider
 import java.security.cert.Certificate
+import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.spec.PKCS8EncodedKeySpec
 import java.util.Base64
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.ManagerFactoryParameters
+import javax.net.ssl.SSLEngine
 import javax.net.ssl.TrustManager
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.TrustManagerFactorySpi
-import javax.net.ssl.X509TrustManager
+import javax.net.ssl.X509ExtendedTrustManager
 
 /** The certificates and keys of a connection, from the contents of PEM files. No message here quotes them. */
 object Pem {
@@ -82,12 +86,12 @@ object Pem {
         return element(der, at).let { der.copyOfRange(it.first, it.last + 1) }
     }
 
-    fun trust(verify: Boolean, caPem: String, texts: Texts): TrustManagerFactory? {
-        if (!verify) return AcceptAll()
-        if (caPem.isBlank()) return null
-        val store = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null) }
-        certificates(caPem, texts).forEachIndexed { i, c -> store.setCertificateEntry("ca$i", c) }
+    /** The authorities of [caPem], or those of the phone if it is empty. */
+    fun trust(caPem: String, texts: Texts): X509ExtendedTrustManager {
+        val store = if (caPem.isBlank()) null else KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null) }
+        if (store != null) certificates(caPem, texts).forEachIndexed { i, c -> store.setCertificateEntry("ca$i", c) }
         return TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(store) }
+            .trustManagers.firstNotNullOf { it as? X509ExtendedTrustManager }
     }
 
     fun client(certPem: String, keyPem: String, texts: Texts): KeyManagerFactory? {
@@ -100,15 +104,40 @@ object Pem {
     }
 }
 
-/** Only for the connections where the user turned the verification off. */
-private class AcceptAll : TrustManagerFactory(Spi(), @Suppress("DEPRECATION") object : Provider("accept-all", 1.0, "") {}, "X.509") {
-    private class Spi : TrustManagerFactorySpi() {
+/** SHA-256, written as `openssl x509 -fingerprint -sha256` does. */
+fun fingerprint(certificate: Certificate): String =
+    MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString(":") { "%02X".format(it) }
+
+/** Accepts what [usual] accepts and, besides, the one certificate with the fingerprint [trusted]. Anything else is refused, and stays in [presented] to be shown. */
+class PinnedTrust(private val usual: X509ExtendedTrustManager, private val trusted: String) : X509ExtendedTrustManager() {
+    @Volatile var presented: X509Certificate? = null
+        private set
+
+    private fun check(chain: Array<X509Certificate>, asUsual: () -> Unit) {
+        val certificate = chain.firstOrNull() ?: throw CertificateException("no certificate")
+        presented = certificate
+        if (!accepts(certificate)) asUsual()
+    }
+
+    fun accepts(certificate: Certificate) = trusted.isNotEmpty() && fingerprint(certificate) == trusted
+
+    override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) = check(chain) { usual.checkServerTrusted(chain, authType) }
+    override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String, socket: Socket) =
+        check(chain) { usual.checkServerTrusted(chain, authType, socket) }
+    override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String, engine: SSLEngine) =
+        check(chain) { usual.checkServerTrusted(chain, authType, engine) }
+
+    override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) = usual.checkClientTrusted(chain, authType)
+    override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String, socket: Socket) = usual.checkClientTrusted(chain, authType, socket)
+    override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String, engine: SSLEngine) = usual.checkClientTrusted(chain, authType, engine)
+    override fun getAcceptedIssuers(): Array<X509Certificate> = usual.acceptedIssuers
+}
+
+/** HiveMQ asks for a factory. */
+class TrustFactory(manager: TrustManager) : TrustManagerFactory(Spi(manager), @Suppress("DEPRECATION") object : Provider("pinned", 1.0, "") {}, "X.509") {
+    private class Spi(private val manager: TrustManager) : TrustManagerFactorySpi() {
         override fun engineInit(store: KeyStore?) = Unit
         override fun engineInit(parameters: ManagerFactoryParameters?) = Unit
-        override fun engineGetTrustManagers() = arrayOf<TrustManager>(object : X509TrustManager {
-            override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) = Unit
-            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) = Unit
-            override fun getAcceptedIssuers() = arrayOf<X509Certificate>()
-        })
+        override fun engineGetTrustManagers() = arrayOf(manager)
     }
 }

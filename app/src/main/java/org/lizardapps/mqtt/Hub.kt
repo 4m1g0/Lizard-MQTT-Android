@@ -29,6 +29,8 @@ interface Hub {
     /** Returns when the attempt has begun: the result is in [status]. */
     suspend fun connect(id: String)
     suspend fun disconnect(id: String)
+    /** Accepts the certificate in [status], only this one and only for this host and port, and connects again. */
+    suspend fun trust(id: String, fingerprint: String)
     /** Changes the live connection and the profile. */
     suspend fun subscribe(id: String, subscription: Subscription)
     suspend fun unsubscribe(id: String, topic: String)

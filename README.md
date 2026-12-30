@@ -6,7 +6,7 @@ Application to debug MQTT with text, binary, Protobuf and Kaitai Struct payloads
 
 ## What it does
 
-- Several connections at once: MQTT 3.1.1 and 5, TCP, TLS and WebSocket, client certificates, last will. They go on with the screen off.
+- Several connections at once: MQTT 3.1.1 and 5, TCP, TLS and WebSocket, client certificates, last will. If the phone does not know the certificate of a broker, you see its fingerprint and decide. They go on with the screen off.
 - Topic tree, log with filters, and charts of any numeric field.
 - Message inspector: fields linked to their bytes, difference with the previous message, history.
 - Decoding rules by topic: Protobuf (with or without schema), Kaitai Struct, JSON, MessagePack, CBOR; steps before, and decoding of bytes fields inside.

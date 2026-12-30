@@ -26,6 +26,9 @@ internal fun isFinalRefusal(e: Throwable) = chain(e).any {
         it is Mqtt3ConnAckException && it.mqttMessage.returnCode.code in listOf(1, 2, 4, 5)
 }
 
+/** The certificate of the broker, or the name in it, was not accepted. */
+internal fun isCertificateRefusal(e: Throwable) = chain(e).any { it is CertificateException || it is SSLException && "Hostname verification" in it.message.orEmpty() }
+
 /** The broker said no to a subscription, as opposed to the connection failing. */
 internal fun isSubscribeRefusal(e: Throwable) = chain(e).any { it is Mqtt3SubAckException || it is Mqtt5SubAckException }
 
@@ -59,7 +62,7 @@ internal fun connectionError(e: Throwable, profile: Profile, wasConnected: Boole
     val all = chain(e).toList()
     return when {
         all.any { it is UnknownHostException || it is UnresolvedAddressException } -> texts(R.string.core_unknown_host, profile.host)
-        all.any { it is CertificateException || it is SSLException && "Hostname verification" in it.message.orEmpty() } -> texts(R.string.core_certificate_refused, root(e))
+        isCertificateRefusal(e) -> texts(R.string.core_certificate_refused, root(e))
         all.any { it is SSLException } -> texts(R.string.core_tls_failed, root(e))
         wasConnected -> texts(R.string.core_connection_lost)
         all.any { it.javaClass.simpleName == "ConnectTimeoutException" || it is TimeoutException || "imeout" in it.message.orEmpty() } -> texts(R.string.core_no_answer_broker, where)

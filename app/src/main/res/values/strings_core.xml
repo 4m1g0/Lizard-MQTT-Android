@@ -13,7 +13,7 @@
     <string name="core_refusal_unavailable">server unavailable</string>
     <string name="core_broker_closed">The broker closed the connection (reason code %1$d)</string>
     <string name="core_unknown_host">The host “%1$s” was not found. Check its name.</string>
-    <string name="core_certificate_refused">The certificate of the broker was not accepted (%1$s). Set its CA or turn off verification.</string>
+    <string name="core_certificate_refused">The certificate of the broker was not accepted (%1$s). Set its CA, or connect again to see its fingerprint and decide.</string>
     <string name="core_tls_failed">TLS failed: %1$s</string>
     <string name="core_connection_lost">The connection to the broker was lost</string>
     <string name="core_no_answer_broker">The broker at %1$s did not answer in time</string>

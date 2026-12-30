@@ -213,7 +213,12 @@ class RealHub(
     override suspend fun saveProfile(profile: Profile, password: String?, keyPem: String?): Profile {
         if (profile.id.isNotEmpty() && isOffline(profile.id)) throw texts.problem(R.string.core_offline_profile)
         val host = profile.host.trim()
-        val clean = profile.copy(id = profile.id.ifEmpty { UUID.randomUUID().toString() }, host = host, name = profile.name.trim().ifEmpty { host })
+        val old = profiles.value.firstOrNull { it.id == profile.id }
+        val clean = profile.copy(
+            id = profile.id.ifEmpty { UUID.randomUUID().toString() }, host = host, name = profile.name.trim().ifEmpty { host },
+            // What was accepted was the certificate of another broker.
+            trusted = if (old != null && (old.host != host || old.port != profile.port)) "" else profile.trusted,
+        )
         profileProblem(clean, texts)?.let { throw Problem(it) }
         if (clean.caPem.isNotBlank()) Pem.certificates(clean.caPem, texts)
         if (clean.certPem.isNotBlank()) Pem.certificates(clean.certPem, texts)
@@ -284,6 +289,14 @@ class RealHub(
         if (isOffline(id)) return
         stopLink(id)
         if (id in status.value) status.update { it + (id to Status()) }
+    }
+
+    override suspend fun trust(id: String, fingerprint: String) {
+        // Only what the user has in front.
+        if (status.value[id]?.certificate?.fingerprint != fingerprint) return
+        put(saved(id).copy(trusted = fingerprint))
+        persistProfiles()
+        connect(id)
     }
 
     suspend fun disconnectAll() = conns.keys.toList().forEach { disconnect(it) }

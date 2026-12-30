@@ -118,6 +118,8 @@ private fun Frame() {
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
+    val statuses by hub.status.collectAsState()
+    profiles.firstOrNull { statuses[it.id]?.certificate != null }?.let { CertificateDialog(it, statuses.getValue(it.id).certificate!!) }
 }
 
 /** Forgets the state of the screens that were closed, so that they open afresh. */

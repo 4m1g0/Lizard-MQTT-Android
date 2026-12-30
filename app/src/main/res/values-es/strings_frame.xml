@@ -35,6 +35,7 @@
     <string name="frame_about">Acerca de</string>
     <string name="frame_version">%1$s %2$s</string>
     <string name="frame_licences">Este programa tiene licencia MIT. La aplicación incluye el compilador de Kaitai Struct, con licencia GPL-3.0-or-later.</string>
+    <string name="frame_privacy">Política de privacidad</string>
     <string name="frame_add_files">Añadir archivos</string>
     <string name="frame_add_folder">Añadir carpeta</string>
     <string name="frame_schemas_hint">Los archivos .proto y .ksy se copian en la aplicación. Si un archivo importa otros, elígelos todos a la vez, o su carpeta.</string>
@@ -75,7 +76,6 @@
     <string name="frame_bad_host">Escribe solo el host, sin espacios ni barras</string>
     <string name="frame_bad_port">Un puerto de 1 a 65535</string>
     <string name="frame_bad_path">La ruta empieza por /</string>
-    <string name="frame_unverified">El certificado no se verifica: cualquiera en medio puede leer y cambiar el tráfico.</string>
     <string name="frame_subscriptions">Suscripciones</string>
     <string name="frame_filter">Filtro de topic</string>
     <string name="frame_bad_filter">Filtro no válido</string>
@@ -83,7 +83,17 @@
     <string name="frame_add_subscription">Añadir</string>
     <string name="frame_add_sys">Añadir $SYS/#</string>
     <string name="frame_tls">TLS</string>
-    <string name="frame_verify">Verificar el certificado del broker</string>
+    <string name="frame_trust_hint">Si el móvil no reconoce el certificado del broker, verás su huella y decidirás tú.</string>
+    <string name="frame_trusted">Confías en este certificado para este host y puerto:</string>
+    <string name="frame_trust_forget">Dejar de confiar</string>
+    <string name="frame_cert_title">¿Confías en este broker?</string>
+    <string name="frame_cert_text">El móvil no puede comprobar el certificado de %1$s. Es habitual en brokers con un certificado propio. Todavía no se le ha enviado nada.</string>
+    <string name="frame_cert_changed_title">El certificado ha cambiado</string>
+    <string name="frame_cert_changed">%1$s no presenta el certificado que aceptaste. Puede que lo hayan renovado, o que haya alguien en medio. Acéptalo solo si sabes por qué ha cambiado.</string>
+    <string name="frame_cert_fingerprint">Huella SHA-256</string>
+    <string name="frame_cert_details">Nombre: %1$s\nEmitido por: %2$s\nVálido del %3$s al %4$s</string>
+    <string name="frame_cert_how">Compárala con la del broker: openssl x509 -in server.crt -noout -fingerprint -sha256</string>
+    <string name="frame_cert_accept">Confiar y conectar</string>
     <string name="frame_ca">Certificado CA</string>
     <string name="frame_cert">Certificado de cliente</string>
     <string name="frame_key">Clave de cliente</string>

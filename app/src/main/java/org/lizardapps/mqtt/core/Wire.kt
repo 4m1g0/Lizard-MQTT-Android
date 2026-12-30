@@ -12,6 +12,7 @@ import org.lizardapps.mqtt.Outgoing
 import org.lizardapps.mqtt.Profile
 import org.lizardapps.mqtt.Properties
 import org.lizardapps.mqtt.R
+import org.lizardapps.mqtt.ServerCertificate
 import org.lizardapps.mqtt.Transport
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -40,10 +41,17 @@ internal interface Wire {
 /** Everything that is needed to make the clients of a connection. Throws the problems of the certificates when it is made. */
 class Options(val profile: Profile, private val password: String?, keyPem: String?, private val texts: Texts, private val verifier: HostnameVerifier? = platformVerifier()) {
     private val tls = profile.transport == Transport.MQTTS || profile.transport == Transport.WSS
-    private val trust = if (tls) Pem.trust(profile.verifyCertificate, profile.caPem, texts) else null
+    private val trust = if (tls) PinnedTrust(Pem.trust(profile.caPem, texts), profile.trusted) else null
     private val keys = if (tls) Pem.client(profile.certPem, keyPem.orEmpty(), texts) else null
     /** The same in all the attempts, so that the broker finds a persistent session again. */
     val clientId = profile.clientId.ifEmpty { "lizard-mqtt-%08x".format(kotlin.random.Random.nextInt()) }
+
+    /** The last certificate of the broker, for the user to judge it if it was refused. */
+    internal val presented: ServerCertificate? get() = trust?.presented?.let {
+        ServerCertificate(
+            fingerprint(it), it.subjectX500Principal.name, it.issuerX500Principal.name, it.notBefore.time, it.notAfter.time, profile.trusted.isNotEmpty(),
+        )
+    }
 
     init {
         if (!password.isNullOrEmpty() && profile.username.isEmpty() && profile.protocolVersion == 4) throw texts.problem(R.string.core_password_needs_user)
@@ -54,10 +62,12 @@ class Options(val profile: Profile, private val password: String?, keyPem: Strin
             .addDisconnectedListener { lost(it.cause) }
         if (tls) {
             val ssl = b.sslConfig().handshakeTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
-            trust?.let { ssl.trustManagerFactory(it) }
+            trust?.let { ssl.trustManagerFactory(TrustFactory(it)) }
             keys?.let { ssl.keyManagerFactory(it) }
-            // Without a verifier HiveMQ asks the TLS engine to check the name of the host.
-            if (!profile.verifyCertificate) ssl.hostnameVerifier { _, _ -> true } else verifier?.let { ssl.hostnameVerifier(it) }
+            // Without a verifier HiveMQ asks the TLS engine to check the name of the host. The user accepted one certificate with whatever name it has.
+            verifier?.let { usual ->
+                ssl.hostnameVerifier { host, session -> trust?.accepts(session.peerCertificates.first()) == true || usual.verify(host, session) }
+            }
             b = ssl.applySslConfig()
         }
         if (profile.transport == Transport.WS || profile.transport == Transport.WSS) b = b.webSocketConfig().serverPath(profile.wsPath.removePrefix("/")).applyWebSocketConfig()

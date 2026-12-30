@@ -51,7 +51,11 @@ class ConnectDeviceTest {
         assertEquals(Status(Link.CONNECTED), connect(good))
         assertNotNull("an unknown authority", connect(good.copy(caPem = "")).error)
         assertNotNull("the name of another host", connect(good.copy(port = Demo.OTHER_NAME)).error)
-        assertEquals(Status(Link.CONNECTED), connect(good.copy(port = Demo.OTHER_NAME, caPem = "", verifyCertificate = false)))
+        val id = hub.saveProfile(good.copy(host = "localhost", port = Demo.OTHER_NAME, caPem = "")).id
+        hub.connect(id)
+        Demo.until({ "the question about the certificate" }) { hub.status.value[id]?.certificate != null }
+        hub.trust(id, hub.status.value.getValue(id).certificate!!.fingerprint)
+        Demo.until({ "${hub.status.value[id]}" }) { hub.status.value[id]?.link == Link.CONNECTED }
     }
 
     @Test fun webSocket() = Demo.onMain {

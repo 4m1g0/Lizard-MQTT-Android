@@ -65,7 +65,7 @@ object ProfileImport {
             name = p["name"].text().ifEmpty { host }, transport = transport, host = host, port = p["port"].number() ?: transport.port,
             wsPath = p["wsPath"].text().ifEmpty { "/mqtt" }, protocolVersion = if (p["protocolVersion"].number() == 4) 4 else 5,
             clientId = p["clientId"].text(), username = p["username"].text(), clean = p["clean"].flag(true), keepaliveS = p["keepaliveS"].number() ?: 60,
-            verifyCertificate = p["verifyCertificate"].flag(true), will = will,
+            will = will,
             subscriptions = p["subscriptions"].list().mapNotNull { it.obj() }.map { Subscription(it["topic"].text(), qos(it["qos"])) }.filter { validFilter(it.topic) },
         )
     }
@@ -89,7 +89,7 @@ object ProfileImport {
             wsPath = if (webSocket) "/$basePath" else "/mqtt", protocolVersion = 4,
             // The ids that MQTT Explorer invents would make both programs disconnect each other.
             clientId = if (Regex("mqtt-explorer-[0-9a-f]+", RegexOption.IGNORE_CASE).matches(clientId)) "" else clientId,
-            username = c["username"].text(), verifyCertificate = c["certValidation"].flag(true), subscriptions = subscriptions,
+            username = c["username"].text(), subscriptions = subscriptions,
             caPem = pem("selfSignedCertificate"), certPem = pem("clientCertificate"),
         )
         return Found(profile, c["password"].text().ifEmpty { null }, pem("clientKey").ifEmpty { null })

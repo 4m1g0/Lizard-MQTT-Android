@@ -137,6 +137,52 @@ class CoreHubTest {
         block(); error("it did not fail")
     } catch (e: Problem) { e.message!! }
 
+    @Test fun theUserDecidesAboutUnknownCertificates() {
+        val tls = CoreBroker.freePort()
+        fun CoreBroker.certificate() = run("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "s.key", "-out", "s.pem", "-days", "2", "-subj", "/CN=mine")
+        val broker = broker { it.certificate(); "allow_anonymous true\nlistener $tls 127.0.0.1\ncertfile ${it.dir}/s.pem\nkeyfile ${it.dir}/s.key" }
+        val dir = folder.newFolder()
+        val hub = hub(dir)
+        onMain {
+            val id = hub.open(broker, change = { it.copy(transport = Transport.MQTTS, port = tls) })
+            until("asked") { hub.status.value[id]?.certificate != null }
+            val first = hub.status.value[id]!!
+            // It waits for the answer instead of trying again and again.
+            assertEquals(Link.DISCONNECTED, first.link)
+            hub.trust(id, "00:11")
+            assertEquals("", hub.profiles.value.single().trusted)
+            hub.disconnect(id)
+            assertEquals(Status(), hub.status.value[id])
+            hub.trust(id, first.certificate!!.fingerprint)
+            assertEquals("nothing is asked now", "", hub.profiles.value.single().trusted)
+
+            hub.connect(id)
+            until("asked again") { hub.status.value[id]?.certificate != null }
+            hub.trust(id, first.certificate!!.fingerprint)
+            hub.up(id)
+            assertEquals(null, hub.status.value[id]!!.certificate)
+            hub.disconnect(id)
+        }
+        // It is remembered when the program starts again.
+        val again = hub(dir)
+        onMain {
+            val p = again.profiles.value.single()
+            again.connect(p.id)
+            again.up(p.id)
+            // The broker comes back with another certificate while it was connected: it goes on trying, and asks.
+            broker.stop()
+            broker.start()
+            until("changed") { again.status.value[p.id]?.certificate?.changed == true }
+            assertEquals(Link.RECONNECTING, again.status.value[p.id]!!.link)
+            again.trust(p.id, again.status.value[p.id]!!.certificate!!.fingerprint)
+            again.up(p.id)
+            // What was accepted belongs to that host and port.
+            assertTrue(again.saveProfile(again.profiles.value.single().copy(name = "other name")).trusted.isNotEmpty())
+            assertEquals("", again.saveProfile(again.profiles.value.single().copy(host = "localhost")).trusted)
+            again.disconnect(p.id)
+        }
+    }
+
     @Test fun payloadsQosVersionsAndProperties() {
         val broker = broker()
         val hub = hub()
@@ -433,7 +479,7 @@ class CoreHubTest {
             assertEquals(1, hub.importProfiles(Uri.fromFile(explorer)))
             assertEquals(0, hub.importProfiles(Uri.fromFile(explorer)))
             val plant = hub.profiles.value.single()
-            assertEquals(Profile(plant.id, "Plant", Transport.MQTTS, "10.0.0.2", 1884, protocolVersion = 4, username = "u", verifyCertificate = false,
+            assertEquals(Profile(plant.id, "Plant", Transport.MQTTS, "10.0.0.2", 1884, protocolVersion = 4, username = "u",
                 subscriptions = listOf(Subscription("a/#"), Subscription("b", 1)), hasPassword = true), plant)
             val config = folder.newFile("config.json")
             config.writeText("""{"version":1,"profiles":[{"id":"1","name":"Desk","transport":"ws","host":"h.example.test","port":8080,"caPath":"/x/ca.pem"}],

@@ -13,7 +13,7 @@
     <string name="core_refusal_unavailable">サーバーを利用できません</string>
     <string name="core_broker_closed">ブローカーが接続を閉じました（理由コード %1$d）</string>
     <string name="core_unknown_host">ホスト「%1$s」が見つかりません。名前を確認してください。</string>
-    <string name="core_certificate_refused">ブローカーの証明書を受け付けられません（%1$s）。CA を指定するか検証を無効にしてください。</string>
+    <string name="core_certificate_refused">ブローカーの証明書を受け付けられません（%1$s）。CA を指定するか、もう一度接続してフィンガープリントを確認してください。</string>
     <string name="core_tls_failed">TLS に失敗しました：%1$s</string>
     <string name="core_connection_lost">ブローカーとの接続が切れました</string>
     <string name="core_no_answer_broker">%1$s のブローカーが時間内に応答しません</string>

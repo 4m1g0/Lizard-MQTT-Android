@@ -14,6 +14,7 @@ import org.lizardapps.mqtt.Link.DISCONNECTED
 import org.lizardapps.mqtt.Link.RECONNECTING
 import org.lizardapps.mqtt.Outgoing
 import org.lizardapps.mqtt.R
+import org.lizardapps.mqtt.ServerCertificate
 import org.lizardapps.mqtt.Status
 import org.lizardapps.mqtt.Subscription
 import org.lizardapps.mqtt.validFilter
@@ -42,11 +43,12 @@ class MqttLink(
     private var wire: Wire? = null
     private var state = CONNECTING
     private var error: String? = null
+    private var certificate: ServerCertificate? = null
 
     val connected get() = state == CONNECTED
     val protocolVersion get() = options.profile.protocolVersion
 
-    private fun emit() = onStatus(Status(state, error, refused.toList()))
+    private fun emit() = onStatus(Status(state, error, refused.toList(), certificate))
 
     fun start() {
         emit()
@@ -54,6 +56,7 @@ class MqttLink(
     }
 
     private suspend fun run() {
+        var ever = false
         while (true) {
             val lost = CompletableDeferred<Throwable>()
             var up = false
@@ -69,9 +72,11 @@ class MqttLink(
                     if (!done.isCompleted) connecting.whenComplete { _, e -> if (e == null) attempt.disconnect() }
                 }
                 up = true
+                ever = true
                 wire = attempt
                 state = CONNECTED
                 error = null
+                certificate = null
                 emit()
                 for ((filter, qos) in wanted) scope.launch { resubscribe(attempt, filter, qos) }
                 throw lost.await()
@@ -81,7 +86,9 @@ class MqttLink(
                 wire = null
                 refused.clear()
                 error = connectionError(e, options.profile, up, texts)
-                val final = !up && isFinalRefusal(e)
+                certificate = if (!up && isCertificateRefusal(e)) options.presented else null
+                // Once it has been connected it may be the network of a hotel: it goes on trying.
+                val final = !up && (isFinalRefusal(e) || certificate != null && !ever)
                 state = if (final) DISCONNECTED else RECONNECTING
                 if (up) abort(texts(R.string.core_dropped_lost))
                 emit()

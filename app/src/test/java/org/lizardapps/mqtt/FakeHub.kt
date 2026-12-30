@@ -56,6 +56,7 @@ class FakeHub(empty: Boolean = false) : Hub {
     }
     override suspend fun removeProfile(id: String) { calls += "removeProfile $id"; profiles.value = profiles.value.filter { it.id != id } }
     override suspend fun connect(id: String) { calls += "connect $id"; status.value += id to Status(Link.CONNECTED) }
+    override suspend fun trust(id: String, fingerprint: String) { calls += "trust $id $fingerprint"; status.value += id to Status(Link.CONNECTED) }
     override suspend fun disconnect(id: String) { calls += "disconnect $id"; status.value += id to Status() }
     override suspend fun subscribe(id: String, subscription: Subscription) { calls += "subscribe ${subscription.topic}" }
     override suspend fun unsubscribe(id: String, topic: String) { calls += "unsubscribe $topic" }

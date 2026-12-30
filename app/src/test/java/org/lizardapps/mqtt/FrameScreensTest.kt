@@ -1,6 +1,9 @@
 package org.lizardapps.mqtt
 
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -76,7 +79,7 @@ class FrameScreensTest : ScreenTest() {
         show { ConnectionEditorScreen("p2") }
         picture("frame-editor")
         compose.onNodeWithText("TLS").performScrollTo().performClick()
-        compose.onNodeWithText("Verify the broker’s certificate").performScrollTo().performClick()
+        compose.onNodeWithText("you will see its fingerprint", substring = true).performScrollTo()
         compose.onNodeWithText("Last will").performScrollTo().performClick()
         compose.onNodeWithText("Send a last will").performScrollTo()
         picture("frame-editor-tls")
@@ -86,6 +89,35 @@ class FrameScreensTest : ScreenTest() {
     fun editorSpanishLarge() {
         show { ConnectionEditorScreen("p2") }
         picture("frame-editor-es")
+    }
+
+    private val print = List(32) { "%02X".format(it * 7) }.joinToString(":")
+
+    private fun ask(changed: Boolean) {
+        val certificate = ServerCertificate(print, "CN=broker.example.test", "CN=My own CA", 1_798_000_000_000, 1_829_000_000_000, changed)
+        hub.status.value += "p2" to Status(Link.DISCONNECTED, "not accepted", certificate = certificate)
+        compose.setContent { MainScreen(hub, ui) }
+        compose.onNodeWithText(print).assertIsDisplayed()
+        val file = java.io.File("build/pictures/frame-certificate${if (changed) "-changed" else ""}.png").apply { parentFile!!.mkdirs() }
+        file.outputStream().use { compose.onNode(isDialog()).captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun trustsACertificate() {
+        ask(false)
+        compose.onNodeWithText("Trust and connect").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("trust p2 $print"), hub.calls)
+        compose.onNodeWithText(print).assertDoesNotExist()
+    }
+
+    @Test @Config(qualifiers = "es-w360dp-h740dp-xhdpi")
+    fun refusesACertificateThatChanged() {
+        ask(true)
+        compose.onNodeWithText("El certificado ha cambiado").assertIsDisplayed()
+        compose.onNodeWithText("Cancelar").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("disconnect p2"), hub.calls)
+        compose.onNodeWithText(print).assertDoesNotExist()
     }
 
     @Test fun options() {

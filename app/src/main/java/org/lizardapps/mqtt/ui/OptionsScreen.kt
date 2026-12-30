@@ -39,6 +39,7 @@ import org.lizardapps.mqtt.LocalHub
 import org.lizardapps.mqtt.R
 
 private const val SOURCE = "https://github.com/4m1g0/Lizard-MQTT"
+private const val PRIVACY = "https://github.com/4m1g0/Lizard-MQTT-Android/blob/main/PRIVACY.md"
 private val MESSAGES = 100..1_000_000
 private val MEGABYTES = 16..4096
 
@@ -102,6 +103,7 @@ fun OptionsScreen() {
             val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
             Text(stringResource(R.string.frame_version, stringResource(R.string.app_name), version))
             Text(stringResource(R.string.frame_licences), color = Dim, style = MaterialTheme.typography.bodySmall)
+            TextButton({ links.openUri(PRIVACY) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.frame_privacy)) }
             TextButton({ links.openUri(SOURCE) }, Modifier.heightIn(min = 48.dp)) { MonoText(SOURCE, color = Accent) }
         }
     }

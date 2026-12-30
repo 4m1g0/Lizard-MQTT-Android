@@ -35,6 +35,7 @@
     <string name="frame_about">このアプリについて</string>
     <string name="frame_version">%1$s %2$s</string>
     <string name="frame_licences">このプログラムは MIT ライセンスです。アプリには GPL-3.0-or-later の Kaitai Struct コンパイラが含まれています。</string>
+    <string name="frame_privacy">プライバシーポリシー</string>
     <string name="frame_add_files">ファイルを追加</string>
     <string name="frame_add_folder">フォルダーを追加</string>
     <string name="frame_schemas_hint">.proto と .ksy はアプリ内にコピーされます。import を含むファイルは、関連ファイルをまとめて選ぶか、フォルダーを追加してください。</string>
@@ -75,7 +76,6 @@
     <string name="frame_bad_host">空白やスラッシュを含まないホスト名を入力</string>
     <string name="frame_bad_port">1〜65535 のポート番号</string>
     <string name="frame_bad_path">パスは / で始めます</string>
-    <string name="frame_unverified">証明書を検証しないため、通信の傍受や改ざんが可能になります。</string>
     <string name="frame_subscriptions">購読</string>
     <string name="frame_filter">トピックフィルター</string>
     <string name="frame_bad_filter">無効なフィルター</string>
@@ -83,7 +83,17 @@
     <string name="frame_add_subscription">追加</string>
     <string name="frame_add_sys">$SYS/# を追加</string>
     <string name="frame_tls">TLS</string>
-    <string name="frame_verify">ブローカーの証明書を検証</string>
+    <string name="frame_trust_hint">ブローカーの証明書を端末で確認できない場合は、フィンガープリントを見て判断できます。</string>
+    <string name="frame_trusted">このホストとポートで信頼している証明書:</string>
+    <string name="frame_trust_forget">信頼を取り消す</string>
+    <string name="frame_cert_title">このブローカーを信頼しますか？</string>
+    <string name="frame_cert_text">%1$s の証明書を端末で確認できません。独自の証明書を使うブローカーではよくあることです。まだ何も送信していません。</string>
+    <string name="frame_cert_changed_title">証明書が変わりました</string>
+    <string name="frame_cert_changed">%1$s の証明書は、以前に承認したものと異なります。更新されたか、通信が傍受されている可能性があります。変わった理由がわかる場合だけ承認してください。</string>
+    <string name="frame_cert_fingerprint">SHA-256 フィンガープリント</string>
+    <string name="frame_cert_details">名前: %1$s\n発行者: %2$s\n有効期間: %3$s ～ %4$s</string>
+    <string name="frame_cert_how">ブローカーの証明書と比べてください: openssl x509 -in server.crt -noout -fingerprint -sha256</string>
+    <string name="frame_cert_accept">信頼して接続</string>
     <string name="frame_ca">CA 証明書</string>
     <string name="frame_cert">クライアント証明書</string>
     <string name="frame_key">クライアント鍵</string>

@@ -61,12 +61,13 @@ class CoreLinkTest {
     private val texts = Texts { id, args -> "$id ${args.joinToString()}" }
 
     /** Connects, subscribes, sends to itself. Returns "" or the error of the first status that has one. */
-    private fun attempt(profile: Profile, key: String? = null, verifier: HostnameVerifier? = null): String = newSingleThreadContext("main").use { main ->
+    private fun attempt(profile: Profile, key: String? = null, verifier: HostnameVerifier? = null, seen: (ServerCertificate?) -> Unit = {}): String = newSingleThreadContext("main").use { main ->
         runBlocking(main) {
             val outcome = CompletableDeferred<String>()
             val echo = CompletableDeferred<ByteArray>()
             val scope = CoroutineScope(main)
             val link = MqttLink(Options(profile, null, key, texts, verifier), listOf(Subscription("t/#")), scope, texts, { _, p, _, _, _ -> echo.complete(p) }) {
+                if (it.link == Link.CONNECTED || it.error != null) seen(it.certificate)
                 if (it.link == Link.CONNECTED) outcome.complete("") else it.error?.let(outcome::complete)
             }
             link.start()
@@ -85,8 +86,8 @@ class CoreLinkTest {
         }
     }
 
-    private fun profile(listener: String, transport: Transport = Transport.MQTTS, ca: String = pem("ca.pem"), verify: Boolean = true, version: Int = 5) =
-        Profile("p", host = "127.0.0.1", port = ports.getValue(listener), transport = transport, caPem = ca, verifyCertificate = verify, protocolVersion = version)
+    private fun profile(listener: String, transport: Transport = Transport.MQTTS, ca: String = pem("ca.pem"), trusted: String = "", version: Int = 5) =
+        Profile("p", host = "127.0.0.1", port = ports.getValue(listener), transport = transport, caPem = ca, trusted = trusted, protocolVersion = version)
 
     private fun refused(result: String) = assertTrue(result, result.startsWith("${R.string.core_certificate_refused} "))
 
@@ -97,9 +98,36 @@ class CoreLinkTest {
         refused(attempt(profile("wrong", version = 4).copy(host = "localhost")))
         refused(attempt(profile("tls", ca = pem("other-ca.pem"))))
         refused(attempt(profile("tls", ca = "")))
-        assertEquals("", attempt(profile("wrong", ca = "", verify = false)))
         // As on Android, where the check of the name is a verifier.
         refused(attempt(profile("tls"), verifier = { _, _ -> false }))
+    }
+
+    /** `openssl` says what the fingerprint is, not the code that is tested. */
+    private fun openssl(name: String): String {
+        broker.run("openssl", "x509", "-in", name, "-noout", "-fingerprint", "-sha256")
+        return File(broker.dir, "out").readText().trim().substringAfter("=")
+    }
+
+    @Test fun onlyTheCertificateThatTheUserAccepted() {
+        val android = HostnameVerifier { _, _ -> false }
+        for (listener in listOf("wrong" to Transport.MQTTS, "wssWrong" to Transport.WSS)) for (verifier in listOf(null, android)) {
+            var shown: ServerCertificate? = null
+            val profile = profile(listener.first, listener.second, ca = "")
+            refused(attempt(profile, verifier = verifier) { shown = it })
+            assertEquals(openssl("wrong.pem"), shown!!.fingerprint)
+            shown!!.let { assertTrue(it.subject, "CN=wrong" in it.subject && "CN=test CA" in it.issuer && !it.changed) }
+            assertEquals("", attempt(profile.copy(trusted = shown!!.fingerprint), verifier = verifier) { shown = it })
+            assertEquals(null, shown)
+            // Another certificate of the same authority is not the one that was accepted.
+            refused(attempt(profile.copy(trusted = openssl("good.pem")), verifier = verifier) { shown = it })
+            assertEquals(openssl("wrong.pem"), shown!!.fingerprint)
+            assertTrue(shown!!.changed)
+        }
+        // A good authority with the name of another host is asked too, and what the phone knows needs no question even if another was accepted before.
+        var shown: ServerCertificate? = null
+        refused(attempt(profile("wrong")) { shown = it })
+        assertEquals(openssl("wrong.pem"), shown!!.fingerprint)
+        assertEquals("", attempt(profile("tls", trusted = openssl("wrong.pem"))))
     }
 
     @Test fun clientCertificates() {

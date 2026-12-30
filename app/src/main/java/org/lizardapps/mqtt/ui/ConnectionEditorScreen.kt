@@ -22,6 +22,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -170,7 +171,7 @@ fun ConnectionEditorScreen(profileId: String?) {
                         menu = false
                         copied = p.hasPassword && form.password.isNullOrEmpty() || p.hasKey && form.key.isNullOrEmpty()
                         form = form.copy(
-                            profile = p.copy(id = "", name = copyName, hasPassword = false, hasKey = false),
+                            profile = p.copy(id = "", name = copyName, trusted = "", hasPassword = false, hasKey = false),
                             password = form.password?.ifEmpty { null }, key = form.key?.ifEmpty { null },
                         )
                     })
@@ -199,12 +200,18 @@ fun ConnectionEditorScreen(profileId: String?) {
             Field(R.string.frame_username, p.username, "username") { change(p.copy(username = it)) }
             Password(form) { form = form.copy(password = it) }
             if (copied) Text(stringResource(R.string.frame_not_copied), color = Warn)
-            if (p.transport.secure && !p.verifyCertificate) Text("⚠ " + stringResource(R.string.frame_unverified), color = Warn)
 
             Column {
                 Section(stringResource(R.string.frame_subscriptions) + " (${p.subscriptions.size})", startOpen = true) { Subscriptions(form, tried, ::change) }
                 if (p.transport.secure) Section(stringResource(R.string.frame_tls)) {
-                    Check(R.string.frame_verify, p.verifyCertificate) { change(p.copy(verifyCertificate = it)) }
+                    Text(
+                        stringResource(if (p.trusted.isEmpty()) R.string.frame_trust_hint else R.string.frame_trusted),
+                        color = Dim, style = MaterialTheme.typography.bodySmall,
+                    )
+                    if (p.trusted.isNotEmpty()) {
+                        MonoText(p.trusted)
+                        TextButton({ change(p.copy(trusted = "")) }) { Text(stringResource(R.string.frame_trust_forget)) }
+                    }
                     Pem(R.string.frame_ca, p.caPem, false) { change(p.copy(caPem = it)) }
                     Pem(R.string.frame_cert, p.certPem, false) { change(p.copy(certPem = it)) }
                     Pem(R.string.frame_key, form.key ?: "", form.key == null && p.hasKey) { form = form.copy(key = it) }
