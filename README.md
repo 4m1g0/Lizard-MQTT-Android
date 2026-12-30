@@ -27,7 +27,7 @@ Not tested: client certificates, other phones, and hours of connection on batter
 Needs JDK 21, and the Android SDK with `platforms;android-37.2` and `build-tools;37.0.0`; `local.properties` with `sdk.dir=<path of the SDK>`.
 
 ```sh
-./gradlew :app:assembleRelease       # signed with the debug key
+./gradlew :app:assembleRelease       # signed with the key of tools/make-key.sh, or with the debug key if there is none
 ./gradlew :app:testDebugUnitTest     # needs node and mosquitto; it starts its own brokers on 127.0.0.1
 ./gradlew :app:connectedDebugAndroidTest   # on a phone: see demo/README.md
 ```

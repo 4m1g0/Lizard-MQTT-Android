@@ -1,8 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
+
+// The key of the versions for the public is outside the repository: see tools/make-key.sh. Without it they are signed with the debug key of this computer.
+val keys = File(System.getenv("LIZARD_KEYS") ?: "${System.getProperty("user.home")}/.android-keys", "lizard.properties")
+    .takeIf { it.exists() }?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
 android {
     namespace = "org.lizardapps.mqtt"
@@ -18,7 +24,15 @@ android {
         versionName = "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }
+    signingConfigs {
+        if (keys != null) create("public") {
+            storeFile = File(keys.getProperty("storeFile"))
+            storePassword = keys.getProperty("storePassword")
+            keyAlias = "lizard"
+            keyPassword = storePassword
+        }
+    }
+    buildTypes { release { signingConfig = signingConfigs.getByName(if (keys != null) "public" else "debug") } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

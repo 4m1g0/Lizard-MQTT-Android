@@ -4,3 +4,7 @@ build/
 local.properties
 *.apk
 .idea/
+*.aab
+*.p12
+*.jks
+*.keystore
