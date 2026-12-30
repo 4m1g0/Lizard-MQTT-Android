@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="codec_too_long">Decoding took too long and was stopped</string>
+    <string name="codec_encode_too_long">Encoding took too long and was stopped</string>
+    <string name="codec_no_engine">This phone cannot run the decoder. Update Android System WebView</string>
+    <string name="codec_restarted">The decoder was restarted</string>
+    <string name="codec_stopped">The decoder stopped</string>
+    <string name="codec_no_memory">The decoder ran out of memory</string>
+    <string name="codec_too_big">The result is too large to show on the phone</string>
+    <string name="codec_schemas_dropped">The schemas could not be loaded again. Check them in Schemas</string>
+</resources>

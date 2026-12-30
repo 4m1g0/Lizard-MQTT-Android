@@ -1,0 +1,45 @@
+<resources>
+    <string name="topics_search">Buscar (texto, + o #)</string>
+    <string name="topics_clear_search">Borrar la búsqueda</string>
+    <string name="topics_pause">Pausar la vista</string>
+    <string name="topics_resume">Reanudar la vista</string>
+    <string name="topics_paused">Vista en pausa. Los mensajes se siguen guardando.</string>
+    <string name="topics_menu">Opciones del árbol</string>
+    <string name="topics_by_name">Ordenar por nombre</string>
+    <string name="topics_by_activity">Ordenar por actividad</string>
+    <string name="topics_expand_all">Expandir todo</string>
+    <string name="topics_collapse_all">Contraer todo</string>
+    <string name="topics_clear">Borrar mensajes</string>
+    <string name="topics_clear_text">Los mensajes de esta conexión se borran de la aplicación. El broker no cambia.</string>
+    <string name="topics_clear_confirm">Borrar</string>
+    <string name="topics_bad_filter">Filtro de topic no válido</string>
+    <string name="topics_no_match">Ningún topic coincide con la búsqueda.</string>
+    <string name="topics_empty">Aún no hay mensajes. Conecta y revisa las suscripciones.</string>
+    <string name="topics_expand">Expandir %1$s</string>
+    <string name="topics_collapse">Contraer %1$s</string>
+    <string name="topics_empty_level">(vacío)</string>
+    <string name="topics_retained">Retenido</string>
+    <string name="topics_branch_counts">%1$d topics · %2$d msj</string>
+    <string name="topics_messages">%1$d msj</string>
+    <string name="topics_empty_payload">(sin contenido)</string>
+    <string name="topics_actions">Acciones de %1$s</string>
+    <string name="topics_copy">Copiar topic</string>
+    <string name="topics_publish_here">Publicar aquí</string>
+    <string name="topics_log">Registro de esta rama</string>
+    <string name="topics_rule">Regla de decodificación</string>
+    <string name="topics_delete_retained">Eliminar retenidos…</string>
+    <string name="topics_delete_title">¿Eliminar los mensajes retenidos?</string>
+    <string name="topics_delete_text">Se borran del broker, para todos:</string>
+    <string name="topics_delete">Eliminar</string>
+    <string name="topics_subscriptions">Suscripciones (%1$d)</string>
+    <string name="topics_refused_count">%1$d rechazadas</string>
+    <string name="topics_refused">Rechazada por el broker</string>
+    <string name="topics_unsubscribe">Cancelar la suscripción a %1$s</string>
+    <string name="topics_filter">Filtro de topic</string>
+    <string name="topics_repeated">Ya está suscrito</string>
+    <string name="topics_add">Añadir</string>
+    <plurals name="topics_deleted">
+        <item quantity="one">%d mensaje retenido eliminado</item>
+        <item quantity="other">%d mensajes retenidos eliminados</item>
+    </plurals>
+</resources>

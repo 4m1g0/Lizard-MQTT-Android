@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="codec_too_long">La decodificación tardaba demasiado y se ha detenido</string>
+    <string name="codec_encode_too_long">La codificación tardaba demasiado y se ha detenido</string>
+    <string name="codec_no_engine">Este teléfono no puede ejecutar el decodificador. Actualiza Android System WebView</string>
+    <string name="codec_restarted">El decodificador se ha reiniciado</string>
+    <string name="codec_stopped">El decodificador se ha detenido</string>
+    <string name="codec_no_memory">El decodificador se ha quedado sin memoria</string>
+    <string name="codec_too_big">El resultado es demasiado grande para mostrarlo en el teléfono</string>
+    <string name="codec_schemas_dropped">No se han podido volver a cargar los esquemas. Revísalos en Esquemas</string>
+</resources>

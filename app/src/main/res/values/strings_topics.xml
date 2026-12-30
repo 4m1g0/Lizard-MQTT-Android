@@ -1,0 +1,45 @@
+<resources>
+    <string name="topics_search">Search (text, + or #)</string>
+    <string name="topics_clear_search">Clear the search</string>
+    <string name="topics_pause">Pause the view</string>
+    <string name="topics_resume">Resume the view</string>
+    <string name="topics_paused">View paused. Messages are still stored.</string>
+    <string name="topics_menu">Tree options</string>
+    <string name="topics_by_name">Order by name</string>
+    <string name="topics_by_activity">Order by activity</string>
+    <string name="topics_expand_all">Expand all</string>
+    <string name="topics_collapse_all">Collapse all</string>
+    <string name="topics_clear">Clear messages</string>
+    <string name="topics_clear_text">The messages of this connection are removed from the app. The broker does not change.</string>
+    <string name="topics_clear_confirm">Clear</string>
+    <string name="topics_bad_filter">Not a valid topic filter</string>
+    <string name="topics_no_match">No topic matches the search.</string>
+    <string name="topics_empty">No messages yet. Connect and check the subscriptions.</string>
+    <string name="topics_expand">Expand %1$s</string>
+    <string name="topics_collapse">Collapse %1$s</string>
+    <string name="topics_empty_level">(empty)</string>
+    <string name="topics_retained">Retained</string>
+    <string name="topics_branch_counts">%1$d topics · %2$d msg</string>
+    <string name="topics_messages">%1$d msg</string>
+    <string name="topics_empty_payload">(empty payload)</string>
+    <string name="topics_actions">Actions of %1$s</string>
+    <string name="topics_copy">Copy topic</string>
+    <string name="topics_publish_here">Publish here</string>
+    <string name="topics_log">Log of this branch</string>
+    <string name="topics_rule">Decoding rule</string>
+    <string name="topics_delete_retained">Delete retained…</string>
+    <string name="topics_delete_title">Delete retained messages?</string>
+    <string name="topics_delete_text">They are removed from the broker, for everybody:</string>
+    <string name="topics_delete">Delete</string>
+    <string name="topics_subscriptions">Subscriptions (%1$d)</string>
+    <string name="topics_refused_count">%1$d refused</string>
+    <string name="topics_refused">Refused by the broker</string>
+    <string name="topics_unsubscribe">Unsubscribe from %1$s</string>
+    <string name="topics_filter">Topic filter</string>
+    <string name="topics_repeated">Already subscribed</string>
+    <string name="topics_add">Add</string>
+    <plurals name="topics_deleted">
+        <item quantity="one">%d retained message deleted</item>
+        <item quantity="other">%d retained messages deleted</item>
+    </plurals>
+</resources>

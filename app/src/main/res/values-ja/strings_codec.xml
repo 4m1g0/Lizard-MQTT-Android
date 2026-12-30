@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="codec_too_long">デコードに時間がかかりすぎたため中止しました</string>
+    <string name="codec_encode_too_long">エンコードに時間がかかりすぎたため中止しました</string>
+    <string name="codec_no_engine">この端末ではデコーダーを実行できません。Android System WebView を更新してください</string>
+    <string name="codec_restarted">デコーダーを再起動しました</string>
+    <string name="codec_stopped">デコーダーが停止しました</string>
+    <string name="codec_no_memory">デコーダーのメモリが不足しました</string>
+    <string name="codec_too_big">結果が大きすぎて端末で表示できません</string>
+    <string name="codec_schemas_dropped">スキーマを再読み込みできませんでした。スキーマ画面で確認してください</string>
+</resources>

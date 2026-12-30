@@ -1,0 +1,44 @@
+<resources>
+    <string name="topics_search">検索（文字列、+、#）</string>
+    <string name="topics_clear_search">検索を消去</string>
+    <string name="topics_pause">表示を一時停止</string>
+    <string name="topics_resume">表示を再開</string>
+    <string name="topics_paused">表示を停止中です。メッセージは保存されています。</string>
+    <string name="topics_menu">ツリーの操作</string>
+    <string name="topics_by_name">名前順</string>
+    <string name="topics_by_activity">更新順</string>
+    <string name="topics_expand_all">すべて展開</string>
+    <string name="topics_collapse_all">すべて折りたたむ</string>
+    <string name="topics_clear">メッセージを消去</string>
+    <string name="topics_clear_text">この接続のメッセージをアプリから消去します。ブローカーは変わりません。</string>
+    <string name="topics_clear_confirm">消去</string>
+    <string name="topics_bad_filter">無効なトピックフィルター</string>
+    <string name="topics_no_match">一致するトピックはありません。</string>
+    <string name="topics_empty">メッセージはまだありません。接続して購読を確認してください。</string>
+    <string name="topics_expand">%1$s を展開</string>
+    <string name="topics_collapse">%1$s を折りたたむ</string>
+    <string name="topics_empty_level">（空）</string>
+    <string name="topics_retained">Retain あり</string>
+    <string name="topics_branch_counts">%1$d トピック · %2$d 件</string>
+    <string name="topics_messages">%1$d 件</string>
+    <string name="topics_empty_payload">（空のペイロード）</string>
+    <string name="topics_actions">%1$s の操作</string>
+    <string name="topics_copy">トピックをコピー</string>
+    <string name="topics_publish_here">ここに送信</string>
+    <string name="topics_log">この階層のログ</string>
+    <string name="topics_rule">デコードルール</string>
+    <string name="topics_delete_retained">Retain を削除…</string>
+    <string name="topics_delete_title">Retain メッセージを削除しますか？</string>
+    <string name="topics_delete_text">次のメッセージがブローカーから削除され、全員に影響します:</string>
+    <string name="topics_delete">削除</string>
+    <string name="topics_subscriptions">購読（%1$d）</string>
+    <string name="topics_refused_count">%1$d 件拒否</string>
+    <string name="topics_refused">ブローカーに拒否されました</string>
+    <string name="topics_unsubscribe">%1$s の購読を解除</string>
+    <string name="topics_filter">トピックフィルター</string>
+    <string name="topics_repeated">すでに購読中です</string>
+    <string name="topics_add">追加</string>
+    <plurals name="topics_deleted">
+        <item quantity="other">%d 件の Retain を削除しました</item>
+    </plurals>
+</resources>
