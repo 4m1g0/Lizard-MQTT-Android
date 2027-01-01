@@ -45,6 +45,12 @@ class LogLogicTest {
         assertEquals(listOf(1L), log.ids())
     }
 
+    @Test fun filtersBySize() {
+        val log = FilteredLog(LogFilter(minSize = 10, maxSize = 20))
+        log.update(listOf(message(1, size = 9), message(2, size = 10), message(3, size = 20), message(4, size = 21)))
+        assertEquals(listOf(2L, 3L), log.ids())
+    }
+
     @Test fun rateDeltaAndWrongFilters() {
         assertEquals(0.2, rate(listOf(message(1), message(95), message(99)), 100_000), 1e-9)
         assertEquals("+999 ms", formatDelta(999)); assertEquals("+1.50 s", formatDelta(1500)); assertEquals("+2 min", formatDelta(150_000))

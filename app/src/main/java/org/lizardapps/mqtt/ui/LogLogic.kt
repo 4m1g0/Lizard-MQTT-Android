@@ -6,14 +6,18 @@ import org.lizardapps.mqtt.validFilter
 
 enum class Direction { ALL, IN, OUT }
 
-/** [topic] is an MQTT filter if it has '+' or '#', otherwise a part of the topic. */
-data class LogFilter(val topic: String = "", val text: String = "", val direction: Direction = Direction.ALL, val hideRetained: Boolean = false)
+/** [topic] is an MQTT filter if it has '+' or '#', otherwise a part of the topic. [minSize] and [maxSize] in bytes, null = no limit. */
+data class LogFilter(
+    val topic: String = "", val text: String = "", val direction: Direction = Direction.ALL, val hideRetained: Boolean = false,
+    val minSize: Int? = null, val maxSize: Int? = null,
+)
 
 fun wrongTopicFilter(topic: String) = topic.any { it == '+' || it == '#' } && !validFilter(topic)
 
 /** Safe to call from any thread. */
 fun LogFilter.matches(m: Message): Boolean =
     (direction == Direction.ALL || m.out == (direction == Direction.OUT)) && (!hideRetained || !m.retain) &&
+        (minSize == null || m.payload.size >= minSize) && (maxSize == null || m.payload.size <= maxSize) &&
         (topic.isEmpty() || (if (topic.any { it == '+' || it == '#' } && validFilter(topic)) topicMatches(topic, m.topic) else topic in m.topic)) &&
         (text.isEmpty() || m.payload.decodeToString().contains(text, ignoreCase = true))
 

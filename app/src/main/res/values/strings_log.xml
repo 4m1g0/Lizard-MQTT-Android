@@ -40,4 +40,8 @@
     <string name="log_chart_save">Save CSV file</string>
     <string name="log_chart_copied">%1$d rows copied</string>
     <string name="log_chart_too_big">Too big to copy or share: save it as a file</string>
+    <string name="log_min_size">Min. bytes</string>
+    <string name="log_max_size">Max. bytes</string>
+    <string name="log_export_filtered">%1$s · filtered</string>
+    <string name="log_export_all">%1$s · all</string>
 </resources>

@@ -40,4 +40,8 @@
     <string name="log_chart_save">CSV ファイルを保存</string>
     <string name="log_chart_copied">%1$d 行をコピーしました</string>
     <string name="log_chart_too_big">大きすぎるためコピー・共有できません。ファイルに保存してください</string>
+    <string name="log_min_size">最小バイト数</string>
+    <string name="log_max_size">最大バイト数</string>
+    <string name="log_export_filtered">%1$s · 絞り込み結果</string>
+    <string name="log_export_all">%1$s · すべて</string>
 </resources>

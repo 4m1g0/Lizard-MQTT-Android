@@ -3,6 +3,8 @@ package org.lizardapps.mqtt.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,10 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
@@ -137,7 +141,9 @@ fun LogPage() {
 private fun Filters(state: LogState) {
     val filter = state.filter
     val active = filter != LogFilter()
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+    // Lying down the open filters would leave no room for the messages: they scroll.
+    val tallest = (LocalConfiguration.current.screenHeightDp * 0.45f).dp
+    Column(Modifier.fillMaxWidth().heightIn(max = tallest).verticalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             TextButton({ state.open = !state.open }, Modifier.weight(1f).heightIn(min = 48.dp).testTag("log_filters")) {
                 Text(
@@ -157,12 +163,23 @@ private fun Filters(state: LogState) {
         if (wrong) Text(stringResource(R.string.log_bad_filter), color = Bad, style = MaterialTheme.typography.bodySmall)
         OutlinedTextField(filter.text, { state.filter = filter.copy(text = it) }, Modifier.fillMaxWidth().testTag("log_text"),
             label = { Text(stringResource(R.string.log_payload_text)) }, singleLine = true, keyboardOptions = options)
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            SizeField(filter.minSize, R.string.log_min_size, "log_min_size", Modifier.weight(1f)) { state.filter = filter.copy(minSize = it) }
+            SizeField(filter.maxSize, R.string.log_max_size, "log_max_size", Modifier.weight(1f)) { state.filter = filter.copy(maxSize = it) }
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(Direction.ALL to R.string.log_direction_all, Direction.IN to R.string.log_direction_in, Direction.OUT to R.string.log_direction_out)
                 .forEach { (direction, label) -> FilterChip(filter.direction == direction, { state.filter = filter.copy(direction = direction) }, { Text(stringResource(label)) }) }
             FilterChip(filter.hideRetained, { state.filter = filter.copy(hideRetained = !filter.hideRetained) }, { Text(stringResource(R.string.log_hide_retained)) })
         }
     }
+}
+
+/** A limit of the size of the payload; empty = none. */
+@Composable
+private fun SizeField(value: Int?, label: Int, tag: String, modifier: Modifier, onChange: (Int?) -> Unit) {
+    OutlinedTextField(value?.toString().orEmpty(), { text -> onChange(text.filter { it in '0'..'9' }.take(9).toIntOrNull()) }, modifier.testTag(tag),
+        label = { Text(stringResource(label), maxLines = 1) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
 }
 
 @Composable
@@ -173,9 +190,10 @@ private fun Toolbar(state: LogState, id: String, shown: LogShown) {
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
     var menu by remember { mutableStateOf(false) }
     var csv by remember { mutableStateOf(false) }
+    var everything by remember { mutableStateOf(false) }
     val scope = remember(ui) { PublishState.of(ui).scope }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
-        if (uri != null) scope.attempt(ui) { hub.export(id, state.shown.rows, uri, csv) }
+        if (uri != null) scope.attempt(ui) { hub.export(id, if (everything) hub.session(id).messages.toList() else state.shown.rows, uri, csv) }
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         val count = shown.rows.size
@@ -190,10 +208,17 @@ private fun Toolbar(state: LogState, id: String, shown: LogShown) {
             Text(stringResource(if (state.paused == null) R.string.log_pause else R.string.log_resume))
         }
         Box {
-            TextButton({ menu = true }, Modifier.heightIn(min = 48.dp), enabled = count > 0) { Text(stringResource(R.string.log_export)) }
+            TextButton({ menu = true }, Modifier.heightIn(min = 48.dp), enabled = shown.total > 0) { Text(stringResource(R.string.log_export)) }
             DropdownMenu(menu, { menu = false }) {
-                listOf("JSONL", "CSV").forEach { format ->
-                    DropdownMenuItem({ Text(format) }, { menu = false; csv = format == "CSV"; save.launch("messages.${format.lowercase()}") })
+                // With filters, the ones shown or everything in memory.
+                val filtered = state.filter != LogFilter()
+                (if (filtered) listOf(false, true) else listOf(false)).forEach { all ->
+                    listOf("JSONL", "CSV").forEach { format ->
+                        val label = if (!filtered) format
+                        else stringResource(if (all) R.string.log_export_all else R.string.log_export_filtered, format)
+                        DropdownMenuItem({ Text(label) }, { menu = false; everything = all; csv = format == "CSV"; save.launch("messages.${format.lowercase()}") },
+                            enabled = all || count > 0)
+                    }
                 }
             }
         }
